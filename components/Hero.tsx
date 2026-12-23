@@ -14,7 +14,7 @@ interface HeroProps {
 export default function Hero({
   h1,
   introHtml,
-  heroImage = '/images/signing-auto-insurance-document-with-car-key-and-c-2026-01-06-09-05-16-utc.webp',
+  heroImage = '/images/signing-document.webp',
   imageAlt = 'SR-22 insurance paperwork and car keys in Fort Worth, Texas',
   badgeText = 'Same-day electronic filing with Texas DPS',
 }: HeroProps) {
@@ -96,6 +96,7 @@ export default function Hero({
                 fill
                 className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 500px"
+                fetchPriority="high"
                 priority
               />
               {/* Subtle glass brand badge on bottom for credibility */}

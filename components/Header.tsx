@@ -45,6 +45,7 @@ export default function Header() {
                 src="/logo.png"
                 alt="Trinity SR22 Insurance Fort Worth"
                 fill
+                sizes="(max-width: 768px) 176px, 224px"
                 className="object-contain object-left"
                 priority
               />
@@ -52,7 +53,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-7">
+          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-7">
             <Link
               href="/"
               className="text-navy font-semibold text-[0.95rem] hover:text-brandBlue transition-colors py-2"
@@ -221,7 +222,7 @@ export default function Header() {
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-white border-b border-surface-line shadow-2xl animate-fade-in max-h-[85vh] overflow-y-auto">
+        <nav aria-label="Mobile Navigation" className="xl:hidden bg-white border-b border-surface-line shadow-2xl animate-fade-in max-h-[85vh] overflow-y-auto">
           <div className="px-4 pt-3 pb-6 space-y-3">
             <Link
               href="/"
@@ -324,7 +325,7 @@ export default function Header() {
               </a>
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

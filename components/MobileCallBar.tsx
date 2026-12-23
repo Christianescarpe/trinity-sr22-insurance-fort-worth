@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { Phone } from 'lucide-react';
 import { siteConfig } from '@/lib/pagesData';

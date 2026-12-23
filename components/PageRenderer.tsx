@@ -1,10 +1,18 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Phone, MapPin, ArrowRight, Shield, Award, CheckCircle, FileText } from 'lucide-react';
+import { Phone, MapPin, ArrowRight, Shield, FileText } from 'lucide-react';
 import Hero from './Hero';
 import AccordionGroup from './Accordion';
-import { PageData, locationPages, siteConfig } from '@/lib/pagesData';
+import {
+  PageData,
+  getHeroImageForPage,
+  getLocationDisplayName,
+  isFaqQuestionSection,
+  locationPages,
+  siteConfig,
+} from '@/lib/pagesData';
+import { getPageGraphSchema } from '@/lib/schema';
 
 interface PageRendererProps {
   page: PageData;
@@ -14,46 +22,36 @@ export default function PageRenderer({ page }: PageRendererProps) {
   const isHomePage = page.slug === '';
   const isFaqPage = page.slug === 'faq';
   const isStepsPage = page.slug === 'how-to-get-an-sr22-in-fort-worth';
-  const isContactPage = page.slug === 'contact-us';
   const isLocationPage = page.pageName.includes('(Location Page)');
 
-  // Select suitable hero image based on page slug
-  let heroImage = '/images/signing-auto-insurance-document-with-car-key-and-c-2026-01-06-09-05-16-utc.webp';
-  if (page.slug === 'what-is-sr22') heroImage = '/images/man-document.webp';
-  else if (isStepsPage) heroImage = '/images/tablet-form.webp';
-  else if (page.slug === 'non-owners-sr22-insurance') heroImage = '/images/hands-protect.webp';
-  else if (isFaqPage) heroImage = '/images/clipboard-form.webp';
-  else if (isContactPage) heroImage = '/images/agent-consult.webp';
-  else if (isLocationPage) {
-    const locImages = [
-      '/images/crash-street.webp',
-      '/images/woman-accident.webp',
-      '/images/damage-inspection.webp',
-      '/images/coverage-umbrella.webp',
-      '/images/signing-document.webp',
-      '/images/agent-consult.webp',
-      '/images/wrecked-car.webp',
-    ];
-    const charCode = page.slug.charCodeAt(0) || 0;
-    heroImage = locImages[charCode % locImages.length];
-  }
+  const heroImage = getHeroImageForPage(page);
+  const pageJsonLd = getPageGraphSchema(page);
 
   // Filter sections into special presentation formats
-  const stepSections = page.sections.filter((s) => s.title.toLowerCase().startsWith('step '));
-  const nonStepSections = page.sections.filter((s) => !s.title.toLowerCase().startsWith('step '));
+  const stepSections = page.sections.filter((s) =>
+    s.title.toLowerCase().startsWith('step ')
+  );
+  const nonStepSections = page.sections.filter(
+    (s) => !s.title.toLowerCase().startsWith('step ')
+  );
 
-  // Determine if sections look like FAQ questions (ending with '?')
+  // Genuine FAQ questions only (excludes closing CTA section "Still Have Questions?")
   const faqSections = isFaqPage
-    ? page.sections.filter((s) => s.title.includes('?'))
+    ? page.sections.filter((s) => isFaqQuestionSection(s.title))
     : [];
   const standardSections = isFaqPage
-    ? page.sections.filter((s) => !s.title.includes('?'))
+    ? page.sections.filter((s) => !isFaqQuestionSection(s.title))
     : isStepsPage
     ? nonStepSections
     : page.sections;
 
   return (
-    <div className="bg-white">
+    <main id="main-content" className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }}
+      />
+
       {/* Hero Section */}
       <Hero
         h1={page.h1}
@@ -62,13 +60,13 @@ export default function PageRenderer({ page }: PageRendererProps) {
         imageAlt={`${page.h1} - Trinity SR22 Insurance Fort Worth`}
         badgeText={
           isLocationPage
-            ? `Same-day SR-22 filing for ${page.pageName.replace(' (Location Page)', '')} drivers`
+            ? `Same-day SR-22 filing for ${getLocationDisplayName(page)} drivers`
             : 'Same-day electronic filing with Texas DPS'
         }
       />
 
       {/* Main Content Body */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-16">
         {/* Step-by-Step Layout for How-To Page */}
         {stepSections.length > 0 && (
           <section className="space-y-8">
@@ -93,7 +91,9 @@ export default function PageRenderer({ page }: PageRendererProps) {
                       {step.title.split(':')[0]}
                     </span>
                     <h3 className="text-lg font-bold text-navy mb-3">
-                      {step.title.includes(':') ? step.title.split(':')[1].trim() : step.title}
+                      {step.title.includes(':')
+                        ? step.title.split(':')[1].trim()
+                        : step.title}
                     </h3>
                     <div
                       className="sheet-content text-sm"
@@ -128,7 +128,6 @@ export default function PageRenderer({ page }: PageRendererProps) {
 
         {/* Standard Sections: Rendered with alternating split layouts or cards */}
         {standardSections.map((sec, idx) => {
-          // Choose alternating images for visual richness
           const sectionImages = [
             '/images/signing-document.webp',
             '/images/coverage-umbrella.webp',
@@ -163,8 +162,9 @@ export default function PageRenderer({ page }: PageRendererProps) {
                     <div className="relative w-full max-w-md h-64 sm:h-80 rounded-2xl overflow-hidden shadow-lg border border-surface-line bg-slate-100">
                       <Image
                         src={secImage}
-                        alt={`${sec.title} - Trinity SR22 Insurance`}
+                        alt={`${sec.title} - Trinity SR22 Insurance Fort Worth`}
                         fill
+                        sizes="(max-width: 1024px) 100vw, 448px"
                         className="object-cover"
                       />
                     </div>
@@ -193,9 +193,9 @@ export default function PageRenderer({ page }: PageRendererProps) {
                 <MapPin className="w-4 h-4 text-gold" />
                 Service Areas in Tarrant County
               </span>
-              <h3 className="text-xl font-bold text-navy mt-1">
+              <h2 className="text-xl font-bold text-navy mt-1">
                 Fast SR-22 Filings Across Fort Worth & Surrounding Communities
-              </h3>
+              </h2>
             </div>
             <a
               href={siteConfig.phoneTel}
@@ -229,7 +229,7 @@ export default function PageRenderer({ page }: PageRendererProps) {
                       : 'bg-white text-navy border-surface-line hover:border-brandBlue hover:text-brandBlue'
                   }`}
                 >
-                  {loc.pageName.replace(' (Location Page)', '')}
+                  {getLocationDisplayName(loc)}
                 </Link>
               );
             })}
@@ -268,7 +268,7 @@ export default function PageRenderer({ page }: PageRendererProps) {
             </div>
           </div>
         </section>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

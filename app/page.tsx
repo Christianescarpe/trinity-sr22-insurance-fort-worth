@@ -1,32 +1,44 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PageRenderer from '@/components/PageRenderer';
-import { getPageBySlug } from '@/lib/pagesData';
+import { SITE_URL, getHeroImageForPage, getPageBySlug, siteConfig } from '@/lib/pagesData';
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = getPageBySlug('');
   if (!page) return {};
 
+  const fullTitle = `${page.seoTitle} | ${siteConfig.shortName}`;
+  const heroImg = getHeroImageForPage(page);
+
   return {
-    title: page.seoTitle,
+    title: {
+      absolute: fullTitle,
+    },
     description: page.metaDescription,
     alternates: {
-      canonical: 'https://www.sr22insurancefortworthtx.site/',
+      canonical: `${SITE_URL}/`,
     },
     openGraph: {
-      title: page.seoTitle,
+      title: fullTitle,
       description: page.metaDescription,
-      url: 'https://www.sr22insurancefortworthtx.site/',
-      siteName: 'Trinity SR22 Insurance Fort Worth',
+      url: `${SITE_URL}/`,
+      siteName: siteConfig.name,
+      locale: 'en_US',
       images: [
         {
-          url: '/images/hero-keys.webp',
+          url: heroImg,
           width: 1200,
           height: 800,
-          alt: page.seoTitle,
+          alt: `${page.h1} - ${siteConfig.name}`,
         },
       ],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description: page.metaDescription,
+      images: [heroImg],
     },
   };
 }
