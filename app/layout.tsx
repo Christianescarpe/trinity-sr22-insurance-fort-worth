@@ -23,6 +23,9 @@ export const metadata: Metadata = {
     icon: '/favicon.svg',
     apple: '/logo.png',
   },
+  verification: {
+    google: 'E4Yvt1NopHuzeOOZOeMubtTgpfOyy1NzhJMGRDe0LH4',
+  },
   openGraph: {
     title: 'SR22 Insurance Fort Worth TX | Trinity SR22 Insurance',
     description:
